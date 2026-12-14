@@ -15,7 +15,11 @@ jobs:
       - run: swift test
 
   app-macos:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-14]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Show Swift version
@@ -26,5 +30,5 @@ jobs:
         run: ./Scripts/build-app.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: OsirisMU-app
+          name: OsirisMU-app-${{ matrix.os }}
           path: build/OsirisMU.app
