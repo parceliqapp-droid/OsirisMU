@@ -151,6 +151,22 @@ public struct SpawnConfig: Identifiable, Hashable, Codable, Sendable {
     }
 }
 
+/// A key that sends a command, like keypad 8 for "north" or F1 for "+who".
+public struct KeyMacro: Identifiable, Hashable, Codable, Sendable {
+    public var id = UUID()
+    public var enabled = true
+    /// The key as shown to the user, like "F1", "Keypad 8" or "⌥⌘K". The app builds
+    /// the same string from key presses to find a match.
+    public var key: String
+    /// Input to run, as if typed. Aliases and /commands work here.
+    public var command: String
+
+    public init(key: String, command: String) {
+        self.key = key
+        self.command = command
+    }
+}
+
 public struct LogSettings: Hashable, Codable, Sendable {
     public enum Format: String, Codable, CaseIterable, Sendable {
         case plain = "Plain text"
@@ -174,6 +190,8 @@ public struct World: Identifiable, Hashable, Codable, Sendable {
     public var host: String
     public var port: Int
     public var useTLS = false
+    /// Accept self-signed or expired certificates, which many MUSHes use.
+    public var allowUntrustedCertificate = false
     public var kind: GameKind = .mush
     public var character: String = ""
     /// What's sent after connecting. Empty disables auto-login.
@@ -193,6 +211,7 @@ public struct World: Identifiable, Hashable, Codable, Sendable {
     public var aliases: [Alias] = []
     public var triggers: [Trigger] = []
     public var spawns: [SpawnConfig] = []
+    public var macros: [KeyMacro] = []
     public var logging = LogSettings()
     /// The user's own variables, readable as `%{userconf.name}`.
     public var userVariables: [String: String] = [:]
@@ -232,9 +251,9 @@ public enum TextEncodingName: String, Codable, CaseIterable, Sendable {
 // versions keep loading after new options are added.
 extension World {
     private enum CodingKeys: String, CodingKey {
-        case id, name, host, port, useTLS, kind, character, loginTemplate, autoConnect, encoding
+        case id, name, host, port, useTLS, allowUntrustedCertificate, kind, character, loginTemplate, autoConnect, encoding
         case localEcho, scrollbackLines, keepAlive, mcpEnabled, website, notes
-        case highlights, aliases, triggers, spawns, logging, userVariables
+        case highlights, aliases, triggers, spawns, macros, logging, userVariables
     }
 
     public init(from decoder: Decoder) throws {
@@ -245,6 +264,7 @@ extension World {
         self.init(name: v(.name, "Untitled"), host: v(.host, ""), port: v(.port, 23))
         id = v(.id, UUID())
         useTLS = v(.useTLS, false)
+        allowUntrustedCertificate = v(.allowUntrustedCertificate, false)
         kind = v(.kind, .mush)
         character = v(.character, "")
         loginTemplate = v(.loginTemplate, "")
@@ -260,6 +280,7 @@ extension World {
         aliases = v(.aliases, [])
         triggers = v(.triggers, [])
         spawns = v(.spawns, [])
+        macros = v(.macros, [])
         logging = v(.logging, LogSettings())
         userVariables = v(.userVariables, [:])
     }
