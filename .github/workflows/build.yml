@@ -31,6 +31,13 @@ jobs:
         run: swift test
       - name: Build app
         run: ./Scripts/build-app.sh
+      - name: Check the signature and that the app launches
+        run: |
+          codesign --verify --deep --strict --verbose=2 build/OsirisMU.app
+          ./build/OsirisMU.app/Contents/MacOS/OsirisMU > launch.log 2>&1 &
+          PID=$!
+          sleep 10
+          if kill -0 $PID 2>/dev/null; then echo "App is running after 10 seconds"; kill $PID; else echo "App exited early"; cat launch.log; exit 1; fi
       - name: Zip the app
         # ditto keeps the app bundle, permissions and signature intact.
         run: ditto -c -k --keepParent build/OsirisMU.app build/OsirisMU.zip
