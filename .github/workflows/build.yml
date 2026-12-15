@@ -1,5 +1,8 @@
 name: Build
 
+permissions:
+  contents: write
+
 on:
   push:
     branches: [main]
@@ -28,7 +31,18 @@ jobs:
         run: swift test
       - name: Build app
         run: ./Scripts/build-app.sh
+      - name: Zip the app
+        # ditto keeps the app bundle, permissions and signature intact.
+        run: ditto -c -k --keepParent build/OsirisMU.app build/OsirisMU.zip
       - uses: actions/upload-artifact@v4
         with:
           name: OsirisMU-app-${{ matrix.os }}
-          path: build/OsirisMU.app
+          path: build/OsirisMU.zip
+      - name: Publish to the "latest" release
+        if: github.ref == 'refs/heads/main' && matrix.os == 'macos-15'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Latest build" --notes "Built automatically from the newest commit on main. Unzip, then right-click OsirisMU and choose Open the first time." --prerelease
+          gh release upload latest build/OsirisMU.zip --clobber
+          git tag -f latest && git push -f origin latest
