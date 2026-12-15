@@ -108,8 +108,14 @@ final class WorldSession: ObservableObject, Identifiable {
         userDisconnected = false
         engine.isTLS = world.useTLS
         status = .connecting
-        apply(engine.systemMessage("Connecting to \(world.host):\(world.port)…"))
-        connection.open(host: world.host, port: world.port, tls: world.useTLS, allowUntrusted: world.allowUntrustedCertificate)
+        let target = world.normalized
+        guard !target.host.isEmpty else {
+            status = .failed("No host name")
+            apply(engine.systemMessage("This world has no host name. Edit the world to add one.", isError: true))
+            return
+        }
+        apply(engine.systemMessage("Connecting to \(target.host):\(target.port)…"))
+        connection.open(host: target.host, port: target.port, tls: world.useTLS, allowUntrusted: world.allowUntrustedCertificate)
     }
 
     func disconnect() {

@@ -13,6 +13,9 @@ final class Connection {
 
     private var connection: NWConnection?
     private let queue = DispatchQueue(label: "OsirisMU.connection")
+    private var timeoutWork: DispatchWorkItem?
+    /// Give up if the server hasn't answered within this many seconds.
+    var connectTimeout: TimeInterval = 20
 
     func open(host: String, port: Int, tls: Bool, allowUntrusted: Bool = false) {
         close()
@@ -24,6 +27,7 @@ final class Connection {
         tcp.enableKeepalive = true
         tcp.keepaliveIdle = 60
         tcp.noDelay = true
+        tcp.connectionTimeout = Int(connectTimeout)
         let params: NWParameters
         if tls {
             let tlsOptions = NWProtocolTLS.Options()
@@ -39,11 +43,20 @@ final class Connection {
         let conn = NWConnection(host: NWEndpoint.Host(host), port: nwPort, using: params)
         connection = conn
         onStatus?(.connecting)
+        let timeout = DispatchWorkItem { [weak self, weak conn] in
+            guard let self, let conn, conn === self.connection else { return }
+            self.connection = nil
+            conn.cancel()
+            self.onStatus?(.failed("The server didn't answer within \(Int(self.connectTimeout)) seconds. Check the host name and port. Some games use a different host than their website (for example, with or without \"www.\")."))
+        }
+        timeoutWork = timeout
+        DispatchQueue.main.asyncAfter(deadline: .now() + connectTimeout, execute: timeout)
         conn.stateUpdateHandler = { [weak self, weak conn] state in
             DispatchQueue.main.async {
                 guard let self, let conn, conn === self.connection else { return }
                 switch state {
                 case .ready:
+                    self.timeoutWork?.cancel()
                     self.onStatus?(.connected)
                 case .failed(let err):
                     self.onStatus?(.failed(Self.describe(err)))
@@ -89,6 +102,7 @@ final class Connection {
     }
 
     func close() {
+        timeoutWork?.cancel()
         if let c = connection {
             connection = nil
             c.cancel()

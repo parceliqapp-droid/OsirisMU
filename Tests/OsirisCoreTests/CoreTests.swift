@@ -292,6 +292,20 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(round, w)
     }
 
+    func testCleanHost() {
+        XCTAssertEqual(World.cleanHost("\twww.potomacrpg.forum ").host, "www.potomacrpg.forum")
+        let a = World.cleanHost("telnet://game.example.com:4201/")
+        XCTAssertEqual(a.host, "game.example.com")
+        XCTAssertEqual(a.port, 4201)
+        XCTAssertEqual(World.cleanHost("https://www.example.com/wiki?x=1").host, "www.example.com")
+        XCTAssertEqual(World.cleanHost("::1").host, "::1")
+        var w = World(name: " Potomac ", host: " https://x.org:23 ", port: 4201)
+        w = w.normalized
+        XCTAssertEqual(w.host, "x.org")
+        XCTAssertEqual(w.port, 23)
+        XCTAssertEqual(w.name, "Potomac")
+    }
+
     func testHTMLLog() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let log = try LogWriter(directory: dir, worldName: "Jeanne@Firan", format: .html, timestamps: false)

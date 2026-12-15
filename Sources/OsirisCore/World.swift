@@ -225,6 +225,36 @@ public struct World: Identifiable, Hashable, Codable, Sendable {
         self.loginTemplate = character.isEmpty ? "" : kind.defaultLoginTemplate
     }
 
+    /// Cleans up a host name typed or pasted by the user: trims spaces and tabs, and removes
+    /// a scheme ("telnet://"), user info, a path, or a trailing ":port". Returns the host and
+    /// the port, if one was included.
+    public static func cleanHost(_ raw: String) -> (host: String, port: Int?) {
+        var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let r = s.range(of: "://") { s = String(s[r.upperBound...]) }
+        if let at = s.lastIndex(of: "@") { s = String(s[s.index(after: at)...]) }
+        if let slash = s.firstIndex(where: { $0 == "/" || $0 == "?" || $0 == "#" }) { s = String(s[..<slash]) }
+        var port: Int?
+        // host:port, but leave bare IPv6 addresses alone.
+        if s.filter({ $0 == ":" }).count == 1, let colon = s.lastIndex(of: ":") {
+            port = Int(s[s.index(after: colon)...])
+            s = String(s[..<colon])
+        }
+        s = s.filter { !$0.isWhitespace }
+        if s.hasPrefix("[") && s.hasSuffix("]") { s = String(s.dropFirst().dropLast()) }
+        return (s, port)
+    }
+
+    /// The world with its host cleaned up (see `cleanHost`).
+    public var normalized: World {
+        var w = self
+        let (h, p) = World.cleanHost(host)
+        w.host = h
+        if let p, (1...65535).contains(p) { w.port = p }
+        w.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        w.character = character.trimmingCharacters(in: .whitespacesAndNewlines)
+        return w
+    }
+
     /// Like Atlantis: "Character@Game", or just the game name.
     public var displayName: String {
         character.isEmpty ? name : "\(character)@\(name)"

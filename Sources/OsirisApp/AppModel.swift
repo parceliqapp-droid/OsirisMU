@@ -85,7 +85,8 @@ final class AppModel: ObservableObject {
         editingIsNew = false
     }
 
-    func saveEdited(_ world: World, password: String?) {
+    func saveEdited(_ edited: World, password: String?) {
+        let world = edited.normalized
         store.update(world)
         if let password { Keychain.setPassword(password, for: world.id) }
         sessions[world.id]?.worldChanged(world)
