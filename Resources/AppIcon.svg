@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- OsirisMU app icon: a gold eye on lapis, with a terminal prompt as its pupil. macOS grid: 824px tile at 100px inset. -->
+  <defs>
+    <linearGradient id="lapis" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3159c4"/><stop offset=".55" stop-color="#1a3388"/><stop offset="1" stop-color="#0c174a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".45" r=".5">
+      <stop offset="0" stop-color="#5f86ff" stop-opacity=".45"/><stop offset="1" stop-color="#5f86ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0b0"/><stop offset=".45" stop-color="#f4c454"/><stop offset="1" stop-color="#c98a14"/>
+    </linearGradient>
+    <radialGradient id="iris" cx=".5" cy=".4" r=".6">
+      <stop offset="0" stop-color="#1c2f78"/><stop offset="1" stop-color="#08102f"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000" flood-opacity=".35"/>
+    </filter>
+    <filter id="tile" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".3"/>
+    </filter>
+    <filter id="cursorglow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#tile)">
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#lapis)"/>
+  </g>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#glow)"/>
+  <rect x="102" y="102" width="820" height="820" rx="183" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <g filter="url(#shadow)">
+    <g fill="none" stroke="url(#gold)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M222 482 Q512 236 806 482 Q512 668 222 482z"/>
+      <path d="M212 372 Q520 214 812 322"/>
+      <path d="M432 650 L402 800"/>
+      <path d="M572 640 Q612 790 732 730 Q772 680 712 670"/>
+    </g>
+    <circle cx="514" cy="474" r="114" fill="url(#gold)"/>
+    <circle cx="514" cy="474" r="90" fill="url(#iris)"/>
+  </g>
+  <g filter="url(#cursorglow)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M466 432 L508 468 L466 504" fill="none" stroke="#ffe8a0" stroke-width="22"/>
+    <rect x="520" y="494" width="46" height="18" rx="6" fill="#ffe8a0"/>
+  </g>
+</svg>
