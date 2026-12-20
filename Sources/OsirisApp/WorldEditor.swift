@@ -6,11 +6,11 @@ import OsirisCore
 struct WorldEditor: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
-    @State var world: World
+    @SwiftUI.State var world: World
     let isNew: Bool
-    @State private var password = ""
-    @State private var passwordChanged = false
-    @State private var tab = "general"
+    @SwiftUI.State private var password = ""
+    @SwiftUI.State private var passwordChanged = false
+    @SwiftUI.State private var tab = "general"
 
     init(world: World, isNew: Bool) {
         _world = State(initialValue: world)
@@ -126,7 +126,7 @@ private struct RuleListEditor<Item: Identifiable & Hashable, Row: View, Detail: 
     var makeNew: () -> Item
     @ViewBuilder var row: (Item) -> Row
     @ViewBuilder var detail: (Binding<Item>) -> Detail
-    @State private var selection: UUID?
+    @SwiftUI.State private var selection: UUID?
 
     var body: some View {
         HSplitView {
@@ -344,10 +344,25 @@ private struct ActionDraft: Identifiable, Hashable {
     }
 }
 
+private struct ActionKindPicker: View {
+    @Binding var kind: ActionDraft.Kind
+    private static let kinds: [ActionDraft.Kind] = ActionDraft.Kind.allCases
+
+    var body: some View {
+        Picker("", selection: $kind) {
+            ForEach(Self.kinds, id: \.self) { (k: ActionDraft.Kind) in
+                Text(k.rawValue).tag(k)
+            }
+        }
+        .labelsHidden()
+        .frame(width: 170)
+    }
+}
+
 private struct TriggerDetail: View {
     @Binding var trigger: Trigger
     var spawnNames: [String]
-    @State private var drafts: [ActionDraft] = []
+    @SwiftUI.State private var drafts: [ActionDraft] = []
 
     var body: some View {
         Form {
@@ -358,11 +373,7 @@ private struct TriggerDetail: View {
             Section("Then") {
                 ForEach($drafts) { $d in
                     HStack(alignment: .firstTextBaseline) {
-                        Picker("", selection: $d.kind) {
-                            ForEach(ActionDraft.Kind.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                        }
-                        .labelsHidden()
-                        .frame(width: 170)
+                        ActionKindPicker(kind: $d.kind)
                         if d.kind.takesText {
                             if d.kind == .copyToSpawn && !spawnNames.isEmpty {
                                 Picker("", selection: $d.text) {

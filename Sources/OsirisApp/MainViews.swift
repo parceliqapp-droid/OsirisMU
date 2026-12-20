@@ -42,7 +42,7 @@ struct ContentView: View {
 struct WorldSidebar: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var store: WorldStore
-    @State private var filter = ""
+    @SwiftUI.State private var filter = ""
 
     var filtered: [World] {
         filter.isEmpty ? store.worlds : store.worlds.filter {
@@ -226,12 +226,12 @@ struct SessionView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var settings: AppSettings
     @ObservedObject var session: WorldSession
-    @State private var input = ""
-    @State private var inputHeight: CGFloat = 34
-    @State private var showSpawns = true
-    @State private var showInspector = false
-    @State private var focusToken = 0
-    @State private var showNotes = false
+    @SwiftUI.State private var input = ""
+    @SwiftUI.State private var inputHeight: CGFloat = 34
+    @SwiftUI.State private var showSpawns = true
+    @SwiftUI.State private var showInspector = false
+    @SwiftUI.State private var focusToken = 0
+    @SwiftUI.State private var showNotes = false
 
     var body: some View {
         let theme = settings.theme
@@ -348,7 +348,7 @@ struct InputBar: View {
     @Binding var height: CGFloat
     var focusToken: Int
     var spawn: String? = nil
-    @State private var password = ""
+    @SwiftUI.State private var password = ""
     @FocusState private var passwordFocused: Bool
 
     var body: some View {
@@ -445,9 +445,9 @@ struct SpawnPaneView: View {
     @EnvironmentObject var settings: AppSettings
     @ObservedObject var session: WorldSession
     @ObservedObject var pane: OutputPane
-    @State private var input = ""
-    @State private var height: CGFloat = 30
-    @State private var focusToken = 0
+    @SwiftUI.State private var input = ""
+    @SwiftUI.State private var height: CGFloat = 30
+    @SwiftUI.State private var focusToken = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -531,7 +531,7 @@ struct NotesSheet: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let world: World
-    @State private var text = ""
+    @SwiftUI.State private var text = ""
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -559,7 +559,7 @@ struct NotesSheet: View {
 struct MCPEditorSheet: View {
     let request: MCPEditRequest
     @ObservedObject var session: WorldSession
-    @State private var text = ""
+    @SwiftUI.State private var text = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {

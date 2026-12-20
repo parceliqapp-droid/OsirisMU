@@ -103,7 +103,7 @@ struct OsirisCommands: Commands {
 
 struct SettingsView: View {
     @EnvironmentObject var settings: AppSettings
-    @State private var fonts: [String] = []
+    @SwiftUI.State private var fonts: [String] = []
 
     var body: some View {
         TabView {
