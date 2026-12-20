@@ -4,8 +4,30 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 CONFIG="${1:-release}"
-swift build -c "$CONFIG" --product OsirisMU
-BIN="$(swift build -c "$CONFIG" --show-bin-path)/OsirisMU"
+SDK_ARGS=()
+
+# From the macOS 27 SDK on, SwiftUI's @State is a macro whose plugin ships only with Xcode.
+# With just the Command Line Tools, build against the newest older SDK that's installed.
+DEV_DIR="$(xcode-select -p)"
+if [ -z "${OSIRIS_SDK:-}" ] && ! find "$DEV_DIR" -name 'libSwiftUIMacros*' -print -quit 2>/dev/null | grep -q .; then
+    SDK_VERSION="$(xcrun --show-sdk-version 2>/dev/null || echo 0)"
+    if [ "${SDK_VERSION%%.*}" -ge 27 ] 2>/dev/null; then
+        for sdk in $(ls -d "$DEV_DIR"/SDKs/MacOSX2[0-6]*.sdk "$DEV_DIR"/SDKs/MacOSX1[4-9]*.sdk 2>/dev/null | sort -V -r); do
+            OSIRIS_SDK="$sdk"
+            break
+        done
+        if [ -z "${OSIRIS_SDK:-}" ]; then
+            echo "This Mac has the macOS $SDK_VERSION SDK without Xcode's SwiftUI macros, and no older SDK."
+            echo "Install Xcode, or set OSIRIS_SDK to an older MacOSX SDK path."
+            exit 1
+        fi
+        echo "Building with $OSIRIS_SDK (the SwiftUI macro plugin needs Xcode for newer SDKs)."
+    fi
+fi
+if [ -n "${OSIRIS_SDK:-}" ]; then SDK_ARGS=(--sdk "$OSIRIS_SDK"); fi
+
+swift build -c "$CONFIG" "${SDK_ARGS[@]}" --product OsirisMU
+BIN="$(swift build -c "$CONFIG" "${SDK_ARGS[@]}" --show-bin-path)/OsirisMU"
 
 APP="build/OsirisMU.app"
 rm -rf "$APP"
