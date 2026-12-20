@@ -12,7 +12,7 @@ DEV_DIR="$(xcode-select -p)"
 if [ -z "${OSIRIS_SDK:-}" ] && ! find "$DEV_DIR" -name 'libSwiftUIMacros*' -print -quit 2>/dev/null | grep -q .; then
     SDK_VERSION="$(xcrun --show-sdk-version 2>/dev/null || echo 0)"
     if [ "${SDK_VERSION%%.*}" -ge 27 ] 2>/dev/null; then
-        for sdk in $(ls -d "$DEV_DIR"/SDKs/MacOSX2[0-6]*.sdk "$DEV_DIR"/SDKs/MacOSX1[4-9]*.sdk 2>/dev/null | sort -V -r); do
+        for sdk in $(ls -d "$DEV_DIR"/SDKs/MacOSX2[0-6]*.sdk "$DEV_DIR"/SDKs/MacOSX1[4-9]*.sdk 2>/dev/null | sort -r); do
             OSIRIS_SDK="$sdk"
             break
         done
@@ -26,8 +26,8 @@ if [ -z "${OSIRIS_SDK:-}" ] && ! find "$DEV_DIR" -name 'libSwiftUIMacros*' -prin
 fi
 if [ -n "${OSIRIS_SDK:-}" ]; then SDK_ARGS=(--sdk "$OSIRIS_SDK"); fi
 
-swift build -c "$CONFIG" "${SDK_ARGS[@]}" --product OsirisMU
-BIN="$(swift build -c "$CONFIG" "${SDK_ARGS[@]}" --show-bin-path)/OsirisMU"
+swift build -c "$CONFIG" ${SDK_ARGS[@]+"${SDK_ARGS[@]}"} --product OsirisMU
+BIN="$(swift build -c "$CONFIG" ${SDK_ARGS[@]+"${SDK_ARGS[@]}"} --show-bin-path)/OsirisMU"
 
 APP="build/OsirisMU.app"
 rm -rf "$APP"
